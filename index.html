@@ -84,41 +84,39 @@
     width:100%;min-height:50px;padding:10px 12px;font-size:17px;
     background:var(--input-bg);border:1.5px solid var(--line);border-radius:12px;
   }
-  .type-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-  .type-btn{
-    min-height:64px;border:2px solid var(--line);border-radius:14px;background:var(--input-bg);
-    padding:8px 4px;text-align:center;transition:border-color .12s,background .12s;
+  .type-inputs{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  .type-col{
+    border:2px solid var(--line);border-radius:14px;background:var(--input-bg);
+    padding:10px 7px 8px;text-align:center;min-width:0;
+    transition:border-color .12s,background .12s;
   }
-  .type-btn .tb-name{display:block;font-size:18px;font-weight:800}
-  .type-btn .tb-rate{display:block;font-size:12px;color:var(--muted);margin-top:2px}
-  .type-btn[aria-pressed="true"]{background:var(--card)}
-  .type-btn[data-type="加班"][aria-pressed="true"]{border-color:var(--jia);color:var(--jia)}
-  .type-btn[data-type="夜班"][aria-pressed="true"]{border-color:var(--ye);color:var(--ye)}
-  .type-btn[data-type="超额"][aria-pressed="true"]{border-color:var(--chao);color:var(--chao)}
-  .stepper{display:grid;grid-template-columns:58px 1fr 58px;gap:9px;align-items:stretch}
+  .type-col .tc-name{font-size:18px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px}
+  .type-col .tc-rate{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap}
+  .type-col input{
+    width:100%;min-height:56px;margin-top:9px;text-align:center;
+    font-size:25px;font-weight:800;font-variant-numeric:tabular-nums;
+    background:var(--card);border:1.5px solid var(--line);border-radius:11px;padding:6px 2px;
+  }
+  .type-col input::placeholder{color:var(--muted);opacity:.55}
+  .type-col .tc-unit{font-size:12px;color:var(--muted);margin-top:5px}
+  .type-col .tc-steps{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px}
   .step-btn{
-    min-height:58px;font-size:28px;font-weight:700;line-height:1;
-    border:1.5px solid var(--line);border-radius:14px;background:var(--input-bg);
+    min-height:44px;font-size:24px;font-weight:700;line-height:1;
+    border:1.5px solid var(--line);border-radius:10px;background:var(--card);
   }
   .step-btn:active{background:var(--line)}
-  .hours-wrap{position:relative}
-  .hours-wrap input{
-    width:100%;height:100%;min-height:58px;text-align:center;font-size:26px;font-weight:800;
-    font-variant-numeric:tabular-nums;background:var(--input-bg);
-    border:1.5px solid var(--line);border-radius:14px;padding:6px 34px 6px 10px;
-  }
-  .hours-wrap .unit{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--muted);pointer-events:none}
-  .quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
-  .quick button{
-    min-height:40px;padding:6px 14px;border-radius:999px;font-size:15px;font-weight:600;
-    border:1.5px solid var(--line);background:var(--card);font-variant-numeric:tabular-nums;
-  }
-  .quick button:active{background:var(--input-bg)}
+  .type-col[data-type="加班"].filled{border-color:var(--jia);background:var(--jia-bg)}
+  .type-col[data-type="加班"].filled .tc-name{color:var(--jia)}
+  .type-col[data-type="夜班"].filled{border-color:var(--ye);background:var(--ye-bg)}
+  .type-col[data-type="夜班"].filled .tc-name{color:var(--ye)}
+  .type-col[data-type="超额"].filled{border-color:var(--chao);background:var(--chao-bg)}
+  .type-col[data-type="超额"].filled .tc-name{color:var(--chao)}
   .preview{
     display:flex;justify-content:space-between;align-items:center;gap:10px;
     margin-top:16px;padding:12px 14px;border-radius:12px;background:var(--input-bg);
-    font-size:14px;color:var(--muted);
+    font-size:14px;color:var(--muted);line-height:1.55;
   }
+  .preview #previewText{min-width:0}
   .preview .p-money{font-size:24px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
   .save-btn{
     width:100%;min-height:58px;margin-top:12px;border:0;border-radius:14px;
@@ -230,49 +228,54 @@
   <div class="cols">
     <!-- 录入 -->
     <section class="card entry-card" aria-label="录入">
-      <h2 id="formTitle">记一笔<span class="hint">同一天可以记多笔</span></h2>
+      <h2 id="formTitle">记加班<span class="hint">填哪类记哪类，可同时填多类</span></h2>
 
       <div class="field-label">日期</div>
       <input type="date" id="dateInput" aria-label="日期" />
 
-      <div class="field-label">类型</div>
-      <div class="type-btns" role="group" aria-label="加班类型">
-        <button type="button" class="type-btn" data-type="加班" aria-pressed="false">
-          <span class="tb-name">加班</span><span class="tb-rate">12元/小时</span>
-        </button>
-        <button type="button" class="type-btn" data-type="夜班" aria-pressed="false">
-          <span class="tb-name">夜班</span><span class="tb-rate">15元/小时</span>
-        </button>
-        <button type="button" class="type-btn" data-type="超额" aria-pressed="true">
-          <span class="tb-name">超额</span><span class="tb-rate">20元/小时</span>
-        </button>
-      </div>
-
-      <div class="field-label">时长（小时）</div>
-      <div class="stepper">
-        <button type="button" class="step-btn" id="minusBtn" aria-label="减少0.5小时">−</button>
-        <div class="hours-wrap">
-          <input type="number" id="hoursInput" inputmode="decimal" step="0.5" min="0" max="24" value="4" aria-label="时长，小时" />
-          <span class="unit">小时</span>
+      <div class="field-label">类型和时长（小时）</div>
+      <div class="type-inputs" role="group" aria-label="各类型时长">
+        <div class="type-col" data-type="加班">
+          <div class="tc-name"><span class="dot jia"></span>加班</div>
+          <div class="tc-rate">12元/小时</div>
+          <input type="number" class="hours-input" data-type="加班" inputmode="decimal"
+                 step="0.5" min="0" max="24" placeholder="0" aria-label="加班时长，小时" />
+          <div class="tc-unit">小时</div>
+          <div class="tc-steps">
+            <button type="button" class="step-btn" data-step-type="加班" data-delta="-50" aria-label="加班减少0.5小时">−</button>
+            <button type="button" class="step-btn" data-step-type="加班" data-delta="50" aria-label="加班增加0.5小时">+</button>
+          </div>
         </div>
-        <button type="button" class="step-btn" id="plusBtn" aria-label="增加0.5小时">+</button>
-      </div>
-      <div class="quick" aria-label="常用时长">
-        <button type="button" data-hours="0.5">0.5</button>
-        <button type="button" data-hours="1">1</button>
-        <button type="button" data-hours="1.5">1.5</button>
-        <button type="button" data-hours="3.5">3.5</button>
-        <button type="button" data-hours="4">4</button>
-        <button type="button" data-hours="4.5">4.5</button>
-        <button type="button" data-hours="5">5</button>
+        <div class="type-col" data-type="夜班">
+          <div class="tc-name"><span class="dot ye"></span>夜班</div>
+          <div class="tc-rate">15元/小时</div>
+          <input type="number" class="hours-input" data-type="夜班" inputmode="decimal"
+                 step="0.5" min="0" max="24" placeholder="0" aria-label="夜班时长，小时" />
+          <div class="tc-unit">小时</div>
+          <div class="tc-steps">
+            <button type="button" class="step-btn" data-step-type="夜班" data-delta="-50" aria-label="夜班减少0.5小时">−</button>
+            <button type="button" class="step-btn" data-step-type="夜班" data-delta="50" aria-label="夜班增加0.5小时">+</button>
+          </div>
+        </div>
+        <div class="type-col" data-type="超额">
+          <div class="tc-name"><span class="dot chao"></span>超额</div>
+          <div class="tc-rate">20元/小时</div>
+          <input type="number" class="hours-input" data-type="超额" inputmode="decimal"
+                 step="0.5" min="0" max="24" placeholder="0" aria-label="超额时长，小时" />
+          <div class="tc-unit">小时</div>
+          <div class="tc-steps">
+            <button type="button" class="step-btn" data-step-type="超额" data-delta="-50" aria-label="超额减少0.5小时">−</button>
+            <button type="button" class="step-btn" data-step-type="超额" data-delta="50" aria-label="超额增加0.5小时">+</button>
+          </div>
+        </div>
       </div>
 
       <div class="preview">
-        <span id="previewText">这一笔</span>
+        <span id="previewText">在上面填时长，这里显示本次金额</span>
         <span class="p-money">¥<span id="previewMoney">0</span></span>
       </div>
       <div class="form-error" id="formError" role="alert"></div>
-      <button type="button" class="save-btn" id="saveBtn">保存这一笔</button>
+      <button type="button" class="save-btn" id="saveBtn">保存</button>
       <button type="button" class="cancel-edit" id="cancelEditBtn">取消修改</button>
       <div class="toast" id="toast" role="status"></div>
     </section>
@@ -403,35 +406,58 @@
 
   /* ---------- 元素 ---------- */
   function $(id){ return document.getElementById(id); }
-  var dateInput = $("dateInput"), hoursInput = $("hoursInput"),
+  var dateInput = $("dateInput"),
       saveBtn = $("saveBtn"), cancelEditBtn = $("cancelEditBtn"),
       formTitle = $("formTitle"), formError = $("formError"), toast = $("toast"),
       monthSelect = $("monthSelect"), tableBox = $("tableBox"), monthSub = $("monthSub");
 
-  var selectedType = "超额";
+  var TYPES = ["加班", "夜班", "超额"];
+  var hoursInputs = {};
+  var inputEls = document.querySelectorAll(".hours-input");
+  for (var k = 0; k < inputEls.length; k++) {
+    hoursInputs[inputEls[k].getAttribute("data-type")] = inputEls[k];
+  }
+
   var editingId = null;
   var pendingDeleteId = null;
   var toastTimer = null;
 
-  function setType(t){
-    selectedType = t;
-    var btns = document.querySelectorAll(".type-btn");
-    for (var i = 0; i < btns.length; i++) {
-      btns[i].setAttribute("aria-pressed", btns[i].getAttribute("data-type") === t ? "true" : "false");
-    }
-    updatePreview();
-  }
-  function currentHoursX100(){
-    var v = parseFloat(hoursInput.value);
-    if (!isFinite(v)) return 0;
+  function inputX100(type){
+    var v = parseFloat(hoursInputs[type].value);
+    if (!isFinite(v) || v <= 0) return 0;
     return toX100(v);
   }
+  /* 当前填了时长的类别：[{type, x, cents}]，只含大于 0 的 */
+  function collectEntries(){
+    var out = [];
+    TYPES.forEach(function(t){
+      var x = inputX100(t);
+      if (x > 0) out.push({ type:t, x:x, cents:x * RATES[t] });
+    });
+    return out;
+  }
+  function clearInputs(){
+    TYPES.forEach(function(t){ hoursInputs[t].value = ""; });
+  }
+  function entryLabel(e){
+    return e.type + " " + fmtHours(e.x) + " 小时 ¥" + fmtMoney(e.cents);
+  }
   function updatePreview(){
-    var x = currentHoursX100();
-    var cents = x * RATES[selectedType];
-    $("previewMoney").textContent = fmtMoney(cents);
-    $("previewText").textContent = "这一笔：" + dateLabel(dateInput.value || todayStr()) +
-      " " + selectedType + " " + fmtHours(x) + " 小时 × " + RATES[selectedType] + "元";
+    TYPES.forEach(function(t){
+      var col = document.querySelector('.type-col[data-type="' + t + '"]');
+      if (col) col.classList.toggle("filled", inputX100(t) > 0);
+    });
+    var entries = collectEntries();
+    var totalCents = 0;
+    entries.forEach(function(e){ totalCents += e.cents; });
+    $("previewMoney").textContent = fmtMoney(totalCents);
+    if (!entries.length) {
+      $("previewText").textContent = "在上面填时长，这里显示本次金额";
+    } else {
+      $("previewText").textContent = (editingId ? "修改后：" : "本次：") +
+        dateLabel(dateInput.value || todayStr()) + " " +
+        entries.map(entryLabel).join(" · ");
+    }
   }
   function showToast(msg){
     toast.textContent = msg;
@@ -526,9 +552,9 @@
   function resetForm(){
     editingId = null;
     dateInput.value = todayStr();
-    hoursInput.value = "4";
-    formTitle.innerHTML = '记一笔<span class="hint">同一天可以记多笔</span>';
-    saveBtn.textContent = "保存这一笔";
+    clearInputs();
+    formTitle.innerHTML = '记加班<span class="hint">填哪类记哪类，可同时填多类</span>';
+    saveBtn.textContent = "保存";
     cancelEditBtn.style.display = "none";
     showError("");
     updatePreview();
@@ -539,9 +565,9 @@
     if (!r) return;
     editingId = id;
     dateInput.value = r.date;
-    hoursInput.value = fmtHours(r.hoursX100);
-    setType(r.type);
-    formTitle.textContent = "修改这一笔";
+    clearInputs();
+    hoursInputs[r.type].value = fmtHours(r.hoursX100);
+    formTitle.innerHTML = '修改这一笔<span class="hint">只改这一条，其他两类留空</span>';
     saveBtn.textContent = "保存修改";
     cancelEditBtn.style.display = "block";
     showError("");
@@ -550,55 +576,64 @@
   }
   function onSave(){
     var date = dateInput.value;
-    var x = currentHoursX100();
     if (!date) { showError("先选日期。"); return; }
-    if (x <= 0) { showError("时长要大于 0 小时。"); return; }
-    if (x > 2400) { showError("一笔时长不能超过 24 小时。"); return; }
+    var entries = collectEntries();
+    if (!entries.length) { showError("至少填一类时长（大于 0 小时）。"); return; }
+    for (var i = 0; i < entries.length; i++) {
+      if (entries[i].x > 2400) {
+        showError(entries[i].type + "一笔时长不能超过 24 小时。");
+        return;
+      }
+    }
+    if (editingId && entries.length !== 1) {
+      showError("修改时只保留一类时长，其他两类清空。");
+      return;
+    }
     showError("");
-    var cents = x * RATES[selectedType];
+    var totalCents = 0;
+    entries.forEach(function(e){ totalCents += e.cents; });
     if (editingId) {
+      var e0 = entries[0];
       records.forEach(function(r){
-        if (r.id === editingId) { r.date = date; r.type = selectedType; r.hoursX100 = x; }
+        if (r.id === editingId) { r.date = date; r.type = e0.type; r.hoursX100 = e0.x; }
       });
       save(); render(); resetForm();
-      showToast("已修改：" + dateLabel(date) + " " + selectedType + " " +
-        fmtHours(x) + " 小时 = ¥" + fmtMoney(cents));
+      showToast("已修改：" + dateLabel(date) + " " + entryLabel(e0) +
+        "，累计 ¥" + $("totalMoney").textContent);
     } else {
-      records.push({
-        id: "r" + Date.now() + "-" + Math.floor(Math.random() * 100000),
-        date: date, type: selectedType, hoursX100: x, seq: nextSeq()
+      var seq = nextSeq();
+      entries.forEach(function(e, idx){
+        records.push({
+          id: "r" + Date.now() + "-" + idx + "-" + Math.floor(Math.random() * 100000),
+          date: date, type: e.type, hoursX100: e.x, seq: seq + idx
+        });
       });
       save(); render();
-      showToast("已保存：" + dateLabel(date) + " " + selectedType + " " +
-        fmtHours(x) + " 小时 = ¥" + fmtMoney(cents) +
+      showToast("已保存 " + entries.length + " 笔：" + dateLabel(date) + " " +
+        entries.map(entryLabel).join(" · ") +
+        "，本次 ¥" + fmtMoney(totalCents) +
         "，累计 ¥" + $("totalMoney").textContent);
-      /* 日期和类型保留，方便同一天连着记下一笔 */
+      /* 清空时长、保留日期，方便接着记下一天 */
+      clearInputs();
       updatePreview();
     }
   }
 
   /* ---------- 事件 ---------- */
-  var typeBtns = document.querySelectorAll(".type-btn");
-  for (var i = 0; i < typeBtns.length; i++) {
-    typeBtns[i].addEventListener("click", function(){
-      setType(this.getAttribute("data-type"));
+  TYPES.forEach(function(t){
+    hoursInputs[t].addEventListener("input", updatePreview);
+  });
+  var stepBtns = document.querySelectorAll(".step-btn");
+  for (var i = 0; i < stepBtns.length; i++) {
+    stepBtns[i].addEventListener("click", function(){
+      var t = this.getAttribute("data-step-type");
+      var delta = parseInt(this.getAttribute("data-delta"), 10) || 0;
+      var x = Math.min(2400, Math.max(0, inputX100(t) + delta));
+      hoursInputs[t].value = x > 0 ? fmtHours(x) : "";
+      showError("");
+      updatePreview();
     });
   }
-  $("minusBtn").addEventListener("click", function(){
-    var x = Math.max(0, currentHoursX100() - 50);
-    hoursInput.value = fmtHours(x); updatePreview();
-  });
-  $("plusBtn").addEventListener("click", function(){
-    var x = Math.min(2400, currentHoursX100() + 50);
-    hoursInput.value = fmtHours(x); updatePreview();
-  });
-  var quickBtns = document.querySelectorAll(".quick button");
-  for (var j = 0; j < quickBtns.length; j++) {
-    quickBtns[j].addEventListener("click", function(){
-      hoursInput.value = this.getAttribute("data-hours"); updatePreview();
-    });
-  }
-  hoursInput.addEventListener("input", updatePreview);
   dateInput.addEventListener("change", updatePreview);
   saveBtn.addEventListener("click", onSave);
   cancelEditBtn.addEventListener("click", resetForm);
@@ -661,7 +696,7 @@
   /* ---------- 启动 ---------- */
   load();
   dateInput.value = todayStr();
-  setType("超额");
+  clearInputs();
   render();
   updatePreview();
 })();
