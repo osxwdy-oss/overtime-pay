@@ -1,0 +1,670 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>加班费记录表</title>
+<style>
+  :root{
+    --bg:#e9edf1; --card:#ffffff; --ink:#17202b; --muted:#66727f; --line:#dde3ea;
+    --band:#17202b; --band-ink:#f4f7fa; --band-muted:#9fb0c0;
+    --accent:#d97706; --accent-ink:#ffffff;
+    --jia:#2563eb; --jia-bg:#e3ecfd;
+    --ye:#6d28d9;  --ye-bg:#ede6fc;
+    --chao:#c2410c;--chao-bg:#fdeadd;
+    --danger:#c62828; --ok:#16794c;
+    --input-bg:#f6f8fa; --shadow:0 1px 3px rgba(23,32,43,.10),0 6px 18px rgba(23,32,43,.06);
+    --radius:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#10151c; --card:#1a212c; --ink:#e8eef5; --muted:#93a3b4; --line:#2b3543;
+      --band:#0b0f15; --band-ink:#f4f7fa; --band-muted:#8fa2b5;
+      --accent:#f59e0b; --accent-ink:#1c1403;
+      --jia:#7aa7ff; --jia-bg:#1d2c4d;
+      --ye:#b79aff;  --ye-bg:#2c2149;
+      --chao:#ffa26b;--chao-bg:#47271a;
+      --danger:#ff8a80; --ok:#5fd39a;
+      --input-bg:#121922; --shadow:0 1px 3px rgba(0,0,0,.4);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:920px;margin:0 auto;padding:14px 14px 28px}
+
+  /* ---------- 顶部汇总 ---------- */
+  .band{
+    background:var(--band); color:var(--band-ink); border-radius:20px;
+    padding:18px 18px 16px; box-shadow:var(--shadow);
+  }
+  .band-top{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}
+  .total-box{flex:1 1 200px;min-width:0}
+  .band .label{font-size:13px;color:var(--band-muted);letter-spacing:.04em}
+  .total-num{font-size:44px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums;margin-top:2px}
+  .total-num .yuan{font-size:22px;font-weight:700;margin-right:2px}
+  .total-sub{font-size:13px;color:var(--band-muted);margin-top:2px;font-variant-numeric:tabular-nums}
+  .today-box{text-align:right;flex:0 0 auto}
+  .today-num{font-size:28px;line-height:1.15;font-weight:800;color:#fbbf24;font-variant-numeric:tabular-nums;margin-top:2px}
+  .today-num .yuan{font-size:16px;margin-right:1px}
+  .today-sub{font-size:12px;color:var(--band-muted);margin-top:2px}
+  .type-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+  .type-stat{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.10);border-radius:12px;padding:10px 12px;min-width:0}
+  .type-stat .t-name{font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px;white-space:nowrap}
+  .type-stat .t-rate{font-size:11px;color:var(--band-muted);margin-top:1px;white-space:nowrap}
+  .dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+  .dot.jia{background:#5b8cff}.dot.ye{background:#a37bff}.dot.chao{background:#ff8a4c}
+  .type-stat .t-hours{font-size:20px;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .type-stat .t-hours small{font-size:12px;font-weight:600;color:var(--band-muted)}
+  .type-stat .t-money{font-size:13px;color:var(--band-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+  /* ---------- 布局 ---------- */
+  .cols{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px;align-items:start}
+  @media (min-width:760px){
+    .cols{grid-template-columns:350px 1fr}
+    .entry-card{position:sticky;top:14px}
+    .total-num{font-size:52px}
+  }
+  .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+  .card h2{font-size:16px;margin:0 0 12px}
+  .card h2 .hint{font-size:12px;font-weight:400;color:var(--muted);margin-left:6px}
+
+  /* ---------- 录入 ---------- */
+  .field-label{font-size:13px;color:var(--muted);margin:14px 0 7px}
+  .field-label:first-of-type{margin-top:0}
+  input[type="date"]{
+    width:100%;min-height:50px;padding:10px 12px;font-size:17px;
+    background:var(--input-bg);border:1.5px solid var(--line);border-radius:12px;
+  }
+  .type-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  .type-btn{
+    min-height:64px;border:2px solid var(--line);border-radius:14px;background:var(--input-bg);
+    padding:8px 4px;text-align:center;transition:border-color .12s,background .12s;
+  }
+  .type-btn .tb-name{display:block;font-size:18px;font-weight:800}
+  .type-btn .tb-rate{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+  .type-btn[aria-pressed="true"]{background:var(--card)}
+  .type-btn[data-type="加班"][aria-pressed="true"]{border-color:var(--jia);color:var(--jia)}
+  .type-btn[data-type="夜班"][aria-pressed="true"]{border-color:var(--ye);color:var(--ye)}
+  .type-btn[data-type="超额"][aria-pressed="true"]{border-color:var(--chao);color:var(--chao)}
+  .stepper{display:grid;grid-template-columns:58px 1fr 58px;gap:9px;align-items:stretch}
+  .step-btn{
+    min-height:58px;font-size:28px;font-weight:700;line-height:1;
+    border:1.5px solid var(--line);border-radius:14px;background:var(--input-bg);
+  }
+  .step-btn:active{background:var(--line)}
+  .hours-wrap{position:relative}
+  .hours-wrap input{
+    width:100%;height:100%;min-height:58px;text-align:center;font-size:26px;font-weight:800;
+    font-variant-numeric:tabular-nums;background:var(--input-bg);
+    border:1.5px solid var(--line);border-radius:14px;padding:6px 34px 6px 10px;
+  }
+  .hours-wrap .unit{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--muted);pointer-events:none}
+  .quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+  .quick button{
+    min-height:40px;padding:6px 14px;border-radius:999px;font-size:15px;font-weight:600;
+    border:1.5px solid var(--line);background:var(--card);font-variant-numeric:tabular-nums;
+  }
+  .quick button:active{background:var(--input-bg)}
+  .preview{
+    display:flex;justify-content:space-between;align-items:center;gap:10px;
+    margin-top:16px;padding:12px 14px;border-radius:12px;background:var(--input-bg);
+    font-size:14px;color:var(--muted);
+  }
+  .preview .p-money{font-size:24px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .save-btn{
+    width:100%;min-height:58px;margin-top:12px;border:0;border-radius:14px;
+    background:var(--accent);color:var(--accent-ink);font-size:19px;font-weight:800;letter-spacing:.02em;
+  }
+  .save-btn:active{filter:brightness(.94)}
+  .cancel-edit{
+    width:100%;min-height:46px;margin-top:9px;border-radius:12px;font-size:15px;font-weight:600;
+    border:1.5px solid var(--line);background:var(--card);display:none;
+  }
+  .form-error{display:none;margin-top:10px;font-size:14px;color:var(--danger);font-weight:600}
+  .toast{
+    display:none;margin-top:12px;padding:11px 14px;border-radius:12px;font-size:14.5px;font-weight:600;
+    background:var(--jia-bg);color:var(--ink);
+  }
+
+  /* ---------- 记录表 ---------- */
+  .list-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .list-head h2{margin:0;flex:1}
+  .month-select{
+    min-height:44px;padding:8px 10px;font-size:15px;font-weight:600;
+    background:var(--input-bg);border:1.5px solid var(--line);border-radius:11px;
+  }
+  .export-btn{
+    min-height:44px;padding:8px 14px;border-radius:11px;font-size:14px;font-weight:600;
+    border:1.5px solid var(--line);background:var(--card);
+  }
+  .month-sub{margin:10px 0 4px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .month-sub b{color:var(--ink)}
+  table{width:100%;border-collapse:collapse;margin-top:6px;font-variant-numeric:tabular-nums}
+  th{font-size:12px;color:var(--muted);font-weight:600;text-align:right;padding:8px 6px;border-bottom:1.5px solid var(--line);white-space:nowrap}
+  th:first-child,td:first-child{text-align:left;padding-left:2px}
+  th:last-child,td:last-child{padding-right:2px}
+  td{font-size:15px;padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;vertical-align:middle}
+  tr:last-child td{border-bottom:0}
+  td.date-cell{text-align:left;font-weight:600}
+  td.date-cell .yr{display:block;font-size:11px;color:var(--muted);font-weight:400}
+  td.type-cell{text-align:center}
+  .badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:13px;font-weight:700}
+  .badge.jia{background:var(--jia-bg);color:var(--jia)}
+  .badge.ye{background:var(--ye-bg);color:var(--ye)}
+  .badge.chao{background:var(--chao-bg);color:var(--chao)}
+  td.money-cell{font-weight:800}
+  td.act-cell{width:1%}
+  .act-btn{
+    min-width:40px;min-height:40px;padding:6px 8px;border-radius:10px;font-size:14px;font-weight:600;
+    border:1.5px solid var(--line);background:var(--card);margin-left:5px;
+  }
+  .act-btn.del{color:var(--danger)}
+  .empty{padding:26px 10px;text-align:center;color:var(--muted);font-size:15px}
+  footer{margin-top:18px;text-align:center;font-size:12.5px;color:var(--muted);line-height:1.7}
+
+  /* ---------- 删除确认 ---------- */
+  .modal-back{
+    position:fixed;inset:0;background:rgba(10,15,22,.55);display:none;
+    align-items:center;justify-content:center;padding:20px;z-index:50;
+  }
+  .modal-back.open{display:flex}
+  .modal{background:var(--card);border-radius:18px;padding:22px;max-width:360px;width:100%;box-shadow:var(--shadow)}
+  .modal h3{margin:0 0 8px;font-size:18px}
+  .modal p{margin:0 0 18px;color:var(--muted);font-size:15px;line-height:1.6}
+  .modal-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .modal-btns button{min-height:52px;border-radius:12px;font-size:16px;font-weight:700;border:1.5px solid var(--line);background:var(--card)}
+  .modal-btns .confirm-del{background:var(--danger);border-color:var(--danger);color:#fff}
+  @media (prefers-color-scheme: dark){ .modal-btns .confirm-del{color:#2a0d0d} }
+  @media (max-width:400px){
+    .total-num{font-size:38px}.today-num{font-size:24px}
+    .type-stat{padding:9px 9px}.type-stat .t-hours{font-size:17px}
+    td{font-size:14px;padding:6px 4px}.act-btn{min-width:36px;padding:6px 5px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 顶部汇总 -->
+  <section class="band" aria-label="汇总">
+    <div class="band-top">
+      <div class="total-box">
+        <div class="label">累计共计（全部记录）</div>
+        <div class="total-num"><span class="yuan">¥</span><span id="totalMoney">0</span></div>
+        <div class="total-sub" id="totalHours">共 0 小时</div>
+      </div>
+      <div class="today-box">
+        <div class="label">今日加班费</div>
+        <div class="today-num"><span class="yuan">¥</span><span id="todayMoney">0</span></div>
+        <div class="today-sub" id="todaySub">今天暂无记录</div>
+      </div>
+    </div>
+    <div class="type-row">
+      <div class="type-stat">
+        <div class="t-name"><span class="dot jia"></span>加班</div><div class="t-rate">12元/小时</div>
+        <div class="t-hours"><span id="jiaHours">0</span> <small>小时</small></div>
+        <div class="t-money">¥<span id="jiaMoney">0</span></div>
+      </div>
+      <div class="type-stat">
+        <div class="t-name"><span class="dot ye"></span>夜班</div><div class="t-rate">15元/小时</div>
+        <div class="t-hours"><span id="yeHours">0</span> <small>小时</small></div>
+        <div class="t-money">¥<span id="yeMoney">0</span></div>
+      </div>
+      <div class="type-stat">
+        <div class="t-name"><span class="dot chao"></span>超额</div><div class="t-rate">20元/小时</div>
+        <div class="t-hours"><span id="chaoHours">0</span> <small>小时</small></div>
+        <div class="t-money">¥<span id="chaoMoney">0</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="cols">
+    <!-- 录入 -->
+    <section class="card entry-card" aria-label="录入">
+      <h2 id="formTitle">记一笔<span class="hint">同一天可以记多笔</span></h2>
+
+      <div class="field-label">日期</div>
+      <input type="date" id="dateInput" aria-label="日期" />
+
+      <div class="field-label">类型</div>
+      <div class="type-btns" role="group" aria-label="加班类型">
+        <button type="button" class="type-btn" data-type="加班" aria-pressed="false">
+          <span class="tb-name">加班</span><span class="tb-rate">12元/小时</span>
+        </button>
+        <button type="button" class="type-btn" data-type="夜班" aria-pressed="false">
+          <span class="tb-name">夜班</span><span class="tb-rate">15元/小时</span>
+        </button>
+        <button type="button" class="type-btn" data-type="超额" aria-pressed="true">
+          <span class="tb-name">超额</span><span class="tb-rate">20元/小时</span>
+        </button>
+      </div>
+
+      <div class="field-label">时长（小时）</div>
+      <div class="stepper">
+        <button type="button" class="step-btn" id="minusBtn" aria-label="减少0.5小时">−</button>
+        <div class="hours-wrap">
+          <input type="number" id="hoursInput" inputmode="decimal" step="0.5" min="0" max="24" value="4" aria-label="时长，小时" />
+          <span class="unit">小时</span>
+        </div>
+        <button type="button" class="step-btn" id="plusBtn" aria-label="增加0.5小时">+</button>
+      </div>
+      <div class="quick" aria-label="常用时长">
+        <button type="button" data-hours="0.5">0.5</button>
+        <button type="button" data-hours="1">1</button>
+        <button type="button" data-hours="1.5">1.5</button>
+        <button type="button" data-hours="3.5">3.5</button>
+        <button type="button" data-hours="4">4</button>
+        <button type="button" data-hours="4.5">4.5</button>
+        <button type="button" data-hours="5">5</button>
+      </div>
+
+      <div class="preview">
+        <span id="previewText">这一笔</span>
+        <span class="p-money">¥<span id="previewMoney">0</span></span>
+      </div>
+      <div class="form-error" id="formError" role="alert"></div>
+      <button type="button" class="save-btn" id="saveBtn">保存这一笔</button>
+      <button type="button" class="cancel-edit" id="cancelEditBtn">取消修改</button>
+      <div class="toast" id="toast" role="status"></div>
+    </section>
+
+    <!-- 记录表 -->
+    <section class="card" aria-label="记录">
+      <div class="list-head">
+        <h2>记录</h2>
+        <select class="month-select" id="monthSelect" aria-label="按月份筛选"></select>
+        <button type="button" class="export-btn" id="exportBtn">导出表格</button>
+      </div>
+      <div class="month-sub" id="monthSub"></div>
+      <div id="tableBox"></div>
+    </section>
+  </div>
+
+  <footer>
+    记录保存在本机浏览器，换手机或清浏览器数据会丢失，建议定期点「导出表格」备份。<br />
+    费率：加班 12元/小时 · 夜班 15元/小时 · 超额 20元/小时
+  </footer>
+</div>
+
+<!-- 删除确认 -->
+<div class="modal-back" id="modalBack">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h3 id="modalTitle">删掉这一笔？</h3>
+    <p id="modalText"></p>
+    <div class="modal-btns">
+      <button type="button" id="modalCancel">先不删</button>
+      <button type="button" class="confirm-del" id="modalConfirm">确认删除</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var RATES = { "加班":12, "夜班":15, "超额":20 };
+  var TYPE_CLASS = { "加班":"jia", "夜班":"ye", "超额":"chao" };
+  var STORE_KEY = "overtime-records-v1";
+
+  /* 首次打开预置 2026-12-12 ~ 12-28 的记录，之后以本机数据为准 */
+  var SEED = [
+    ["2026-12-12","加班",1.5],
+    ["2026-12-13","夜班",4.5],
+    ["2026-12-14","夜班",4.5],
+    ["2026-12-15","夜班",1.5],["2026-12-15","超额",3],
+    ["2026-12-16","超额",4.5],
+    ["2026-12-17","夜班",1],["2026-12-17","超额",4],
+    ["2026-12-18","夜班",1],["2026-12-18","超额",4],
+    ["2026-12-19","夜班",5],
+    ["2026-12-20","超额",3.5],
+    ["2026-12-21","夜班",1],["2026-12-21","超额",4],
+    ["2026-12-22","加班",1],
+    ["2026-12-23","超额",4.5],["2026-12-23","夜班",0.5],
+    ["2026-12-24","超额",4.5],["2026-12-24","夜班",0.5],
+    ["2026-12-25","超额",4],["2026-12-25","夜班",1],
+    ["2026-12-26","超额",4],
+    ["2026-12-27","超额",4],["2026-12-27","夜班",1],
+    ["2026-12-28","超额",5],["2026-12-28","夜班",0.5]
+  ];
+
+  /* 时长以百分之一小时的整数存（hoursX100），金额以分整数算，避免浮点误差 */
+  function toX100(hours){ return Math.round(hours * 100); }
+  function moneyCents(rec){ return rec.hoursX100 * RATES[rec.type]; } /* 分 = 小时×100 × 元/时 */
+  function fmtMoney(cents){
+    var yuan = Math.floor(cents / 100), fen = cents % 100;
+    if (fen === 0) return String(yuan);
+    var s = (fen < 10 ? "0" : "") + fen;
+    if (s.charAt(1) === "0") s = s.charAt(0);
+    return yuan + "." + s;
+  }
+  function fmtHours(x100){
+    var whole = Math.floor(x100 / 100), rem = x100 % 100;
+    if (rem === 0) return String(whole);
+    var s = (rem < 10 ? "0" : "") + rem;
+    if (s.charAt(1) === "0") s = s.charAt(0);
+    return whole + "." + s;
+  }
+  function todayStr(){
+    var d = new Date();
+    function p(n){ return (n < 10 ? "0" : "") + n; }
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  }
+  function dateLabel(ds){
+    var p = ds.split("-");
+    return Number(p[1]) + "月" + Number(p[2]) + "日";
+  }
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+
+  var records = null;
+  var storageOK = true;
+  function load(){
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (raw === null) {
+        records = SEED.map(function(s, i){
+          return { id:"seed-" + i, date:s[0], type:s[1], hoursX100:toX100(s[2]), seq:i };
+        });
+        save();
+      } else {
+        records = JSON.parse(raw);
+        if (!Array.isArray(records)) records = [];
+      }
+    } catch (e) {
+      storageOK = false;
+      if (!records) {
+        records = SEED.map(function(s, i){
+          return { id:"seed-" + i, date:s[0], type:s[1], hoursX100:toX100(s[2]), seq:i };
+        });
+      }
+    }
+  }
+  function save(){
+    if (!storageOK) return;
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(records)); }
+    catch (e) { storageOK = false; }
+  }
+  function nextSeq(){
+    var m = -1;
+    records.forEach(function(r){ if (r.seq > m) m = r.seq; });
+    return m + 1;
+  }
+
+  /* ---------- 元素 ---------- */
+  function $(id){ return document.getElementById(id); }
+  var dateInput = $("dateInput"), hoursInput = $("hoursInput"),
+      saveBtn = $("saveBtn"), cancelEditBtn = $("cancelEditBtn"),
+      formTitle = $("formTitle"), formError = $("formError"), toast = $("toast"),
+      monthSelect = $("monthSelect"), tableBox = $("tableBox"), monthSub = $("monthSub");
+
+  var selectedType = "超额";
+  var editingId = null;
+  var pendingDeleteId = null;
+  var toastTimer = null;
+
+  function setType(t){
+    selectedType = t;
+    var btns = document.querySelectorAll(".type-btn");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute("aria-pressed", btns[i].getAttribute("data-type") === t ? "true" : "false");
+    }
+    updatePreview();
+  }
+  function currentHoursX100(){
+    var v = parseFloat(hoursInput.value);
+    if (!isFinite(v)) return 0;
+    return toX100(v);
+  }
+  function updatePreview(){
+    var x = currentHoursX100();
+    var cents = x * RATES[selectedType];
+    $("previewMoney").textContent = fmtMoney(cents);
+    $("previewText").textContent = "这一笔：" + dateLabel(dateInput.value || todayStr()) +
+      " " + selectedType + " " + fmtHours(x) + " 小时 × " + RATES[selectedType] + "元";
+  }
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.style.display = "block";
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.style.display = "none"; }, 4000);
+  }
+  function showError(msg){
+    formError.textContent = msg;
+    formError.style.display = msg ? "block" : "none";
+  }
+
+  /* ---------- 渲染 ---------- */
+  function render(){
+    var today = todayStr();
+    var totals = { "加班":{h:0,c:0}, "夜班":{h:0,c:0}, "超额":{h:0,c:0} };
+    var totalH = 0, totalC = 0, todayH = 0, todayC = 0, todayN = 0;
+    records.forEach(function(r){
+      if (!totals[r.type]) return;
+      var c = moneyCents(r);
+      totals[r.type].h += r.hoursX100; totals[r.type].c += c;
+      totalH += r.hoursX100; totalC += c;
+      if (r.date === today) { todayH += r.hoursX100; todayC += c; todayN++; }
+    });
+    $("totalMoney").textContent = fmtMoney(totalC);
+    $("totalHours").textContent = "共 " + fmtHours(totalH) + " 小时 · " + records.length + " 笔";
+    $("todayMoney").textContent = fmtMoney(todayC);
+    $("todaySub").textContent = todayN
+      ? dateLabel(today) + " · " + fmtHours(todayH) + " 小时 · " + todayN + " 笔"
+      : dateLabel(today) + " · 今天暂无记录";
+    $("jiaHours").textContent = fmtHours(totals["加班"].h);
+    $("jiaMoney").textContent = fmtMoney(totals["加班"].c);
+    $("yeHours").textContent = fmtHours(totals["夜班"].h);
+    $("yeMoney").textContent = fmtMoney(totals["夜班"].c);
+    $("chaoHours").textContent = fmtHours(totals["超额"].h);
+    $("chaoMoney").textContent = fmtMoney(totals["超额"].c);
+
+    /* 月份筛选选项 */
+    var prev = monthSelect.value;
+    var months = [];
+    records.forEach(function(r){
+      var m = r.date.slice(0, 7);
+      if (months.indexOf(m) === -1) months.push(m);
+    });
+    months.sort().reverse();
+    var html = '<option value="all">全部月份</option>';
+    months.forEach(function(m){
+      var p = m.split("-");
+      html += '<option value="' + m + '">' + p[0] + "年" + Number(p[1]) + "月</option>";
+    });
+    monthSelect.innerHTML = html;
+    monthSelect.value = (prev && (prev === "all" || months.indexOf(prev) !== -1)) ? prev : "all";
+
+    /* 表格（日期倒序，同日按录入顺序） */
+    var sel = monthSelect.value;
+    var list = records.filter(function(r){ return sel === "all" || r.date.slice(0, 7) === sel; });
+    list.sort(function(a, b){
+      if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+      return a.seq - b.seq;
+    });
+    var subH = 0, subC = 0;
+    list.forEach(function(r){ subH += r.hoursX100; subC += moneyCents(r); });
+    var selLabel = sel === "all" ? "全部" :
+      sel.split("-")[0] + "年" + Number(sel.split("-")[1]) + "月";
+    monthSub.innerHTML = esc(selLabel) + "小计：<b>" + fmtHours(subH) + " 小时</b> · <b>¥" +
+      fmtMoney(subC) + "</b> · " + list.length + " 笔";
+
+    if (!list.length) {
+      tableBox.innerHTML = '<div class="empty">这个范围还没有记录，在上面记一笔。</div>';
+      return;
+    }
+    var rows = list.map(function(r){
+      var p = r.date.split("-");
+      return "<tr>" +
+        '<td class="date-cell">' + Number(p[1]) + "月" + Number(p[2]) + "日" +
+          '<span class="yr">' + p[0] + "年</span></td>" +
+        '<td class="type-cell"><span class="badge ' + TYPE_CLASS[r.type] + '">' + r.type + "</span></td>" +
+        "<td>" + fmtHours(r.hoursX100) + "时</td>" +
+        "<td>¥" + RATES[r.type] + "</td>" +
+        '<td class="money-cell">¥' + fmtMoney(moneyCents(r)) + "</td>" +
+        '<td class="act-cell">' +
+          '<button type="button" class="act-btn" data-edit="' + esc(r.id) + '">改</button>' +
+          '<button type="button" class="act-btn del" data-del="' + esc(r.id) + '">删</button>' +
+        "</td></tr>";
+    }).join("");
+    tableBox.innerHTML =
+      "<table><thead><tr><th>日期</th><th style=\"text-align:center\">类型</th><th>时长</th>" +
+      "<th>单价</th><th>金额</th><th></th></tr></thead><tbody>" + rows + "</tbody></table>";
+  }
+
+  /* ---------- 录入操作 ---------- */
+  function resetForm(){
+    editingId = null;
+    dateInput.value = todayStr();
+    hoursInput.value = "4";
+    formTitle.innerHTML = '记一笔<span class="hint">同一天可以记多笔</span>';
+    saveBtn.textContent = "保存这一笔";
+    cancelEditBtn.style.display = "none";
+    showError("");
+    updatePreview();
+  }
+  function startEdit(id){
+    var r = null;
+    records.forEach(function(x){ if (x.id === id) r = x; });
+    if (!r) return;
+    editingId = id;
+    dateInput.value = r.date;
+    hoursInput.value = fmtHours(r.hoursX100);
+    setType(r.type);
+    formTitle.textContent = "修改这一笔";
+    saveBtn.textContent = "保存修改";
+    cancelEditBtn.style.display = "block";
+    showError("");
+    updatePreview();
+    document.querySelector(".entry-card").scrollIntoView({ behavior:"smooth", block:"start" });
+  }
+  function onSave(){
+    var date = dateInput.value;
+    var x = currentHoursX100();
+    if (!date) { showError("先选日期。"); return; }
+    if (x <= 0) { showError("时长要大于 0 小时。"); return; }
+    if (x > 2400) { showError("一笔时长不能超过 24 小时。"); return; }
+    showError("");
+    var cents = x * RATES[selectedType];
+    if (editingId) {
+      records.forEach(function(r){
+        if (r.id === editingId) { r.date = date; r.type = selectedType; r.hoursX100 = x; }
+      });
+      save(); render(); resetForm();
+      showToast("已修改：" + dateLabel(date) + " " + selectedType + " " +
+        fmtHours(x) + " 小时 = ¥" + fmtMoney(cents));
+    } else {
+      records.push({
+        id: "r" + Date.now() + "-" + Math.floor(Math.random() * 100000),
+        date: date, type: selectedType, hoursX100: x, seq: nextSeq()
+      });
+      save(); render();
+      showToast("已保存：" + dateLabel(date) + " " + selectedType + " " +
+        fmtHours(x) + " 小时 = ¥" + fmtMoney(cents) +
+        "，累计 ¥" + $("totalMoney").textContent);
+      /* 日期和类型保留，方便同一天连着记下一笔 */
+      updatePreview();
+    }
+  }
+
+  /* ---------- 事件 ---------- */
+  var typeBtns = document.querySelectorAll(".type-btn");
+  for (var i = 0; i < typeBtns.length; i++) {
+    typeBtns[i].addEventListener("click", function(){
+      setType(this.getAttribute("data-type"));
+    });
+  }
+  $("minusBtn").addEventListener("click", function(){
+    var x = Math.max(0, currentHoursX100() - 50);
+    hoursInput.value = fmtHours(x); updatePreview();
+  });
+  $("plusBtn").addEventListener("click", function(){
+    var x = Math.min(2400, currentHoursX100() + 50);
+    hoursInput.value = fmtHours(x); updatePreview();
+  });
+  var quickBtns = document.querySelectorAll(".quick button");
+  for (var j = 0; j < quickBtns.length; j++) {
+    quickBtns[j].addEventListener("click", function(){
+      hoursInput.value = this.getAttribute("data-hours"); updatePreview();
+    });
+  }
+  hoursInput.addEventListener("input", updatePreview);
+  dateInput.addEventListener("change", updatePreview);
+  saveBtn.addEventListener("click", onSave);
+  cancelEditBtn.addEventListener("click", resetForm);
+  monthSelect.addEventListener("change", render);
+
+  tableBox.addEventListener("click", function(e){
+    var editId = e.target.getAttribute && e.target.getAttribute("data-edit");
+    var delId = e.target.getAttribute && e.target.getAttribute("data-del");
+    if (editId) startEdit(editId);
+    if (delId) {
+      var r = null;
+      records.forEach(function(x){ if (x.id === delId) r = x; });
+      if (!r) return;
+      pendingDeleteId = delId;
+      $("modalText").textContent = dateLabel(r.date) + " " + r.type + " " +
+        fmtHours(r.hoursX100) + " 小时，¥" + fmtMoney(moneyCents(r)) + "。删掉后累计会重新算。";
+      $("modalBack").classList.add("open");
+    }
+  });
+  $("modalCancel").addEventListener("click", function(){
+    pendingDeleteId = null;
+    $("modalBack").classList.remove("open");
+  });
+  $("modalBack").addEventListener("click", function(e){
+    if (e.target === this) { pendingDeleteId = null; this.classList.remove("open"); }
+  });
+  $("modalConfirm").addEventListener("click", function(){
+    if (pendingDeleteId) {
+      records = records.filter(function(r){ return r.id !== pendingDeleteId; });
+      if (editingId === pendingDeleteId) resetForm();
+      pendingDeleteId = null;
+      save(); render();
+      showToast("已删除，累计 ¥" + $("totalMoney").textContent);
+    }
+    $("modalBack").classList.remove("open");
+  });
+
+  $("exportBtn").addEventListener("click", function(){
+    var sorted = records.slice().sort(function(a, b){
+      if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+      return a.seq - b.seq;
+    });
+    var lines = ["日期,类型,时长(小时),单价(元/小时),金额(元)"];
+    var totalH = 0, totalC = 0;
+    sorted.forEach(function(r){
+      lines.push([r.date, r.type, fmtHours(r.hoursX100), RATES[r.type], fmtMoney(moneyCents(r))].join(","));
+      totalH += r.hoursX100; totalC += moneyCents(r);
+    });
+    lines.push(["合计", "", fmtHours(totalH), "", fmtMoney(totalC)].join(","));
+    var blob = new Blob(["\ufeff" + lines.join("\r\n")], { type:"text/csv;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "加班费记录-" + todayStr() + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  });
+
+  /* ---------- 启动 ---------- */
+  load();
+  dateInput.value = todayStr();
+  setType("超额");
+  render();
+  updatePreview();
+})();
+</script>
+</body>
+</html>
