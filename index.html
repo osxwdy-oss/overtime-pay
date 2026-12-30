@@ -14,6 +14,7 @@
     --jia:#2563eb; --jia-bg:#e3ecfd;
     --ye:#6d28d9;  --ye-bg:#ede6fc;
     --chao:#c2410c;--chao-bg:#fdeadd;
+    --qing:#0f766e;--qing-bg:#d9f2ec;--qing-ink:#ffffff;
     --danger:#c62828; --ok:#16794c;
     --input-bg:#f6f8fa; --shadow:0 1px 3px rgba(23,32,43,.10),0 6px 18px rgba(23,32,43,.06);
     --radius:16px;
@@ -26,6 +27,7 @@
       --jia:#7aa7ff; --jia-bg:#1d2c4d;
       --ye:#b79aff;  --ye-bg:#2c2149;
       --chao:#ffa26b;--chao-bg:#47271a;
+      --qing:#5fd3c0;--qing-bg:#173a36;--qing-ink:#0b2420;
       --danger:#ff8a80; --ok:#5fd39a;
       --input-bg:#121922; --shadow:0 1px 3px rgba(0,0,0,.4);
     }
@@ -61,7 +63,9 @@
   .type-stat .t-name{font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px;white-space:nowrap}
   .type-stat .t-rate{font-size:11px;color:var(--band-muted);margin-top:1px;white-space:nowrap}
   .dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
-  .dot.jia{background:#5b8cff}.dot.ye{background:#a37bff}.dot.chao{background:#ff8a4c}
+  .dot.jia{background:#5b8cff}.dot.ye{background:#a37bff}.dot.chao{background:#ff8a4c}.dot.qing{background:#2dd4bf}
+  .leave-summary{margin-top:10px;font-size:13px;color:var(--band-muted);font-variant-numeric:tabular-nums}
+  .leave-summary b{color:var(--band-ink);font-size:14px}
   .type-stat .t-hours{font-size:20px;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
   .type-stat .t-hours small{font-size:12px;font-weight:600;color:var(--band-muted)}
   .type-stat .t-money{font-size:13px;color:var(--band-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -98,7 +102,16 @@
     background:var(--card);border:1.5px solid var(--line);border-radius:11px;padding:6px 2px;
   }
   .type-col input::placeholder{color:var(--muted);opacity:.55}
-  .type-col .tc-unit{font-size:12px;color:var(--muted);margin-top:5px}
+  .quick-btn{
+    width:100%;min-height:46px;margin-top:8px;border-radius:11px;
+    font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;
+    border:1.5px dashed var(--line);background:var(--card);
+  }
+  .quick-btn small{font-size:12px;font-weight:600;color:var(--muted);margin-left:2px}
+  .quick-btn:active{filter:brightness(.93)}
+  .type-col[data-type="加班"] .quick-btn{color:var(--jia);border-color:var(--jia)}
+  .type-col[data-type="夜班"] .quick-btn{color:var(--ye);border-color:var(--ye)}
+  .type-col[data-type="超额"] .quick-btn{color:var(--chao);border-color:var(--chao)}
   .type-col .tc-steps{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px}
   .step-btn{
     min-height:44px;font-size:24px;font-weight:700;line-height:1;
@@ -111,6 +124,23 @@
   .type-col[data-type="夜班"].filled .tc-name{color:var(--ye)}
   .type-col[data-type="超额"].filled{border-color:var(--chao);background:var(--chao-bg)}
   .type-col[data-type="超额"].filled .tc-name{color:var(--chao)}
+  .leave-box{
+    margin-top:14px;border:2px solid var(--line);border-radius:14px;
+    background:var(--input-bg);padding:11px 11px 11px;
+    transition:border-color .12s,background .12s;
+  }
+  .leave-box.filled{border-color:var(--qing);background:var(--qing-bg)}
+  .leave-head{font-size:16px;font-weight:800;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .leave-head .hint{font-size:12px;font-weight:400;color:var(--muted)}
+  .leave-box.filled .leave-head{color:var(--qing)}
+  .leave-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:9px}
+  .leave-btn{
+    min-height:50px;border-radius:11px;font-size:16px;font-weight:700;
+    border:1.5px solid var(--line);background:var(--card);padding:6px 4px;
+  }
+  .leave-btn small{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-top:1px}
+  .leave-btn.selected{background:var(--qing);border-color:var(--qing);color:var(--qing-ink)}
+  .leave-btn.selected small{color:var(--qing-ink);opacity:.85}
   .preview{
     display:flex;justify-content:space-between;align-items:center;gap:10px;
     margin-top:16px;padding:12px 14px;border-radius:12px;background:var(--input-bg);
@@ -159,6 +189,7 @@
   .badge.jia{background:var(--jia-bg);color:var(--jia)}
   .badge.ye{background:var(--ye-bg);color:var(--ye)}
   .badge.chao{background:var(--chao-bg);color:var(--chao)}
+  .badge.qing{background:var(--qing-bg);color:var(--qing)}
   td.money-cell{font-weight:800}
   td.act-cell{width:1%}
   .act-btn{
@@ -185,7 +216,8 @@
   @media (max-width:400px){
     .total-num{font-size:38px}.today-num{font-size:24px}
     .type-stat{padding:9px 9px}.type-stat .t-hours{font-size:17px}
-    td{font-size:14px;padding:6px 4px}.act-btn{min-width:36px;padding:6px 5px}
+    td{font-size:14px;padding:6px 3px}.act-btn{min-width:34px;padding:6px 4px;margin-left:4px}
+    .badge{padding:3px 6px;font-size:12.5px}
   }
 </style>
 </head>
@@ -223,12 +255,13 @@
         <div class="t-money">¥<span id="chaoMoney">0</span></div>
       </div>
     </div>
+    <div class="leave-summary" id="leaveSummary">请假累计 <b>0 天</b></div>
   </section>
 
   <div class="cols">
     <!-- 录入 -->
     <section class="card entry-card" aria-label="录入">
-      <h2 id="formTitle">记加班<span class="hint">已预填加班1·夜班1·超额4，不记的清空</span></h2>
+      <h2 id="formTitle">记加班<span class="hint">点框下 +1/+4 快速填，也可手动输入</span></h2>
 
       <div class="field-label">日期</div>
       <input type="date" id="dateInput" aria-label="日期" />
@@ -239,8 +272,9 @@
           <div class="tc-name"><span class="dot jia"></span>加班</div>
           <div class="tc-rate">12元/小时</div>
           <input type="number" class="hours-input" data-type="加班" inputmode="decimal"
-                 step="0.5" min="0" max="24" placeholder="0" value="1" aria-label="加班时长，小时" />
-          <div class="tc-unit">小时</div>
+                 step="0.5" min="0" max="24" placeholder="0" aria-label="加班时长，小时" />
+          <button type="button" class="quick-btn" data-quick-type="加班" data-quick-x="100"
+                  aria-label="加班加1小时">+1<small>小时</small></button>
           <div class="tc-steps">
             <button type="button" class="step-btn" data-step-type="加班" data-delta="-50" aria-label="加班减少0.5小时">−</button>
             <button type="button" class="step-btn" data-step-type="加班" data-delta="50" aria-label="加班增加0.5小时">+</button>
@@ -250,8 +284,9 @@
           <div class="tc-name"><span class="dot ye"></span>夜班</div>
           <div class="tc-rate">15元/小时</div>
           <input type="number" class="hours-input" data-type="夜班" inputmode="decimal"
-                 step="0.5" min="0" max="24" placeholder="0" value="1" aria-label="夜班时长，小时" />
-          <div class="tc-unit">小时</div>
+                 step="0.5" min="0" max="24" placeholder="0" aria-label="夜班时长，小时" />
+          <button type="button" class="quick-btn" data-quick-type="夜班" data-quick-x="100"
+                  aria-label="夜班加1小时">+1<small>小时</small></button>
           <div class="tc-steps">
             <button type="button" class="step-btn" data-step-type="夜班" data-delta="-50" aria-label="夜班减少0.5小时">−</button>
             <button type="button" class="step-btn" data-step-type="夜班" data-delta="50" aria-label="夜班增加0.5小时">+</button>
@@ -261,8 +296,9 @@
           <div class="tc-name"><span class="dot chao"></span>超额</div>
           <div class="tc-rate">20元/小时</div>
           <input type="number" class="hours-input" data-type="超额" inputmode="decimal"
-                 step="0.5" min="0" max="24" placeholder="0" value="4" aria-label="超额时长，小时" />
-          <div class="tc-unit">小时</div>
+                 step="0.5" min="0" max="24" placeholder="0" aria-label="超额时长，小时" />
+          <button type="button" class="quick-btn" data-quick-type="超额" data-quick-x="400"
+                  aria-label="超额加4小时">+4<small>小时</small></button>
           <div class="tc-steps">
             <button type="button" class="step-btn" data-step-type="超额" data-delta="-50" aria-label="超额减少0.5小时">−</button>
             <button type="button" class="step-btn" data-step-type="超额" data-delta="50" aria-label="超额增加0.5小时">+</button>
@@ -270,9 +306,19 @@
         </div>
       </div>
 
+      <div class="leave-box" id="leaveBox">
+        <div class="leave-head"><span class="dot qing"></span>请假
+          <span class="hint">可选，不计加班费；再点一次取消</span></div>
+        <div class="leave-btns" role="group" aria-label="请假时段">
+          <button type="button" class="leave-btn" data-leave="上午" aria-pressed="false">上午<small>0.5天</small></button>
+          <button type="button" class="leave-btn" data-leave="下午" aria-pressed="false">下午<small>0.5天</small></button>
+          <button type="button" class="leave-btn" data-leave="全天" aria-pressed="false">全天<small>1天</small></button>
+        </div>
+      </div>
+
       <div class="preview">
-        <span id="previewText">在上面填时长，这里显示本次金额</span>
-        <span class="p-money">¥<span id="previewMoney">107</span></span>
+        <span id="previewText">填时长或选请假，这里显示本次金额</span>
+        <span class="p-money">¥<span id="previewMoney">0</span></span>
       </div>
       <div class="form-error" id="formError" role="alert"></div>
       <button type="button" class="save-btn" id="saveBtn">保存</button>
@@ -294,7 +340,8 @@
 
   <footer>
     记录保存在本机浏览器，换手机或清浏览器数据会丢失，建议定期点「导出表格」备份。<br />
-    费率：加班 12元/小时 · 夜班 15元/小时 · 超额 20元/小时
+    费率：加班 12元/小时 · 夜班 15元/小时 · 超额 20元/小时<br />
+    请假不计加班费：上午/下午各算 0.5 天，全天 1 天。
   </footer>
 </div>
 
@@ -313,8 +360,17 @@
 <script>
 (function(){
   "use strict";
-  var RATES = { "加班":12, "夜班":15, "超额":20 };
-  var TYPE_CLASS = { "加班":"jia", "夜班":"ye", "超额":"chao" };
+  var RATES = { "加班":12, "夜班":15, "超额":20, "请假":0 };
+  var TYPE_CLASS = { "加班":"jia", "夜班":"ye", "超额":"chao", "请假":"qing" };
+  /* 请假记录：type="请假"，period=上午/下午/全天，hoursX100=0，不计费不计时 */
+  function isLeave(r){ return r.type === "请假"; }
+  function leaveDaysX2(period){ return period === "全天" ? 2 : 1; } /* 以半天为单位 */
+  function fmtDays(x2){
+    var w = Math.floor(x2 / 2);
+    if (x2 % 2 === 0) return String(w);
+    return w ? w + ".5" : "0.5";
+  }
+  function leaveLabel(period){ return "请假·" + period; }
   var STORE_KEY = "overtime-records-v1";
 
   /* 首次打开预置 2026-12-12 ~ 12-28 的记录，之后以本机数据为准 */
@@ -409,7 +465,8 @@
   var dateInput = $("dateInput"),
       saveBtn = $("saveBtn"), cancelEditBtn = $("cancelEditBtn"),
       formTitle = $("formTitle"), formError = $("formError"), toast = $("toast"),
-      monthSelect = $("monthSelect"), tableBox = $("tableBox"), monthSub = $("monthSub");
+      monthSelect = $("monthSelect"), tableBox = $("tableBox"), monthSub = $("monthSub"),
+      leaveBox = $("leaveBox");
 
   var TYPES = ["加班", "夜班", "超额"];
   var hoursInputs = {};
@@ -420,6 +477,7 @@
 
   var editingId = null;
   var pendingDeleteId = null;
+  var selectedLeave = null; /* null 或 上午/下午/全天 */
   var toastTimer = null;
 
   function inputX100(type){
@@ -439,9 +497,15 @@
   function clearInputs(){
     TYPES.forEach(function(t){ hoursInputs[t].value = ""; });
   }
-  var DEFAULT_HOURS = { "加班":"1", "夜班":"1", "超额":"4" };
-  function setDefaultInputs(){
-    TYPES.forEach(function(t){ hoursInputs[t].value = DEFAULT_HOURS[t]; });
+  function setLeave(period){
+    selectedLeave = period;
+    var btns = document.querySelectorAll(".leave-btn");
+    for (var i = 0; i < btns.length; i++) {
+      var on = btns[i].getAttribute("data-leave") === period;
+      btns[i].classList.toggle("selected", on);
+      btns[i].setAttribute("aria-pressed", on ? "true" : "false");
+    }
+    leaveBox.classList.toggle("filled", !!period);
   }
   function entryLabel(e){
     return e.type + " " + fmtHours(e.x) + " 小时 ¥" + fmtMoney(e.cents);
@@ -455,12 +519,13 @@
     var totalCents = 0;
     entries.forEach(function(e){ totalCents += e.cents; });
     $("previewMoney").textContent = fmtMoney(totalCents);
-    if (!entries.length) {
-      $("previewText").textContent = "在上面填时长，这里显示本次金额";
+    var parts = entries.map(entryLabel);
+    if (selectedLeave) parts.push(leaveLabel(selectedLeave) + "（不计加班费）");
+    if (!parts.length) {
+      $("previewText").textContent = "填时长或选请假，这里显示本次金额";
     } else {
       $("previewText").textContent = (editingId ? "修改后：" : "本次：") +
-        dateLabel(dateInput.value || todayStr()) + " " +
-        entries.map(entryLabel).join(" · ");
+        dateLabel(dateInput.value || todayStr()) + " " + parts.join(" · ");
     }
   }
   function showToast(msg){
@@ -478,20 +543,35 @@
   function render(){
     var today = todayStr();
     var totals = { "加班":{h:0,c:0}, "夜班":{h:0,c:0}, "超额":{h:0,c:0} };
-    var totalH = 0, totalC = 0, todayH = 0, todayC = 0, todayN = 0;
+    var totalH = 0, totalC = 0, todayH = 0, todayC = 0, todayN = 0, overtimeN = 0;
+    var leaveX2 = 0, todayLeave = null;
+    var leaveCounts = { "上午":0, "下午":0, "全天":0 };
     records.forEach(function(r){
+      if (isLeave(r)) {
+        leaveX2 += leaveDaysX2(r.period);
+        if (leaveCounts[r.period] !== undefined) leaveCounts[r.period]++;
+        if (r.date === today) todayLeave = r.period;
+        return;
+      }
       if (!totals[r.type]) return;
       var c = moneyCents(r);
       totals[r.type].h += r.hoursX100; totals[r.type].c += c;
-      totalH += r.hoursX100; totalC += c;
+      totalH += r.hoursX100; totalC += c; overtimeN++;
       if (r.date === today) { todayH += r.hoursX100; todayC += c; todayN++; }
     });
     $("totalMoney").textContent = fmtMoney(totalC);
-    $("totalHours").textContent = "共 " + fmtHours(totalH) + " 小时 · " + records.length + " 笔";
+    $("totalHours").textContent = "共 " + fmtHours(totalH) + " 小时 · " + overtimeN + " 笔";
     $("todayMoney").textContent = fmtMoney(todayC);
-    $("todaySub").textContent = todayN
-      ? dateLabel(today) + " · " + fmtHours(todayH) + " 小时 · " + todayN + " 笔"
-      : dateLabel(today) + " · 今天暂无记录";
+    var todayParts = [];
+    if (todayN) todayParts.push(fmtHours(todayH) + " 小时 · " + todayN + " 笔");
+    if (todayLeave) todayParts.push(leaveLabel(todayLeave));
+    $("todaySub").textContent = dateLabel(today) + " · " +
+      (todayParts.length ? todayParts.join(" · ") : "今天暂无记录");
+    $("leaveSummary").innerHTML = "请假累计 <b>" + fmtDays(leaveX2) + " 天</b>" +
+      (leaveX2
+        ? " · 上午 " + leaveCounts["上午"] + " 次 · 下午 " + leaveCounts["下午"] +
+          " 次 · 全天 " + leaveCounts["全天"] + " 次"
+        : "（上午/下午各 0.5 天，全天 1 天）");
     $("jiaHours").textContent = fmtHours(totals["加班"].h);
     $("jiaMoney").textContent = fmtMoney(totals["加班"].c);
     $("yeHours").textContent = fmtHours(totals["夜班"].h);
@@ -522,12 +602,16 @@
       if (a.date !== b.date) return a.date < b.date ? 1 : -1;
       return a.seq - b.seq;
     });
-    var subH = 0, subC = 0;
-    list.forEach(function(r){ subH += r.hoursX100; subC += moneyCents(r); });
+    var subH = 0, subC = 0, subLeaveX2 = 0;
+    list.forEach(function(r){
+      if (isLeave(r)) { subLeaveX2 += leaveDaysX2(r.period); return; }
+      subH += r.hoursX100; subC += moneyCents(r);
+    });
     var selLabel = sel === "all" ? "全部" :
       sel.split("-")[0] + "年" + Number(sel.split("-")[1]) + "月";
     monthSub.innerHTML = esc(selLabel) + "小计：<b>" + fmtHours(subH) + " 小时</b> · <b>¥" +
-      fmtMoney(subC) + "</b> · " + list.length + " 笔";
+      fmtMoney(subC) + "</b> · " + list.length + " 笔 · 请假 <b>" +
+      fmtDays(subLeaveX2) + " 天</b>";
 
     if (!list.length) {
       tableBox.innerHTML = '<div class="empty">这个范围还没有记录，在上面记一笔。</div>';
@@ -535,17 +619,24 @@
     }
     var rows = list.map(function(r){
       var p = r.date.split("-");
-      return "<tr>" +
-        '<td class="date-cell">' + Number(p[1]) + "月" + Number(p[2]) + "日" +
-          '<span class="yr">' + p[0] + "年</span></td>" +
+      var act = '<td class="act-cell">' +
+        '<button type="button" class="act-btn" data-edit="' + esc(r.id) + '">改</button>' +
+        '<button type="button" class="act-btn del" data-del="' + esc(r.id) + '">删</button>' +
+        "</td></tr>";
+      var dateCell = '<td class="date-cell">' + Number(p[1]) + "月" + Number(p[2]) + "日" +
+        '<span class="yr">' + p[0] + "年</span></td>";
+      if (isLeave(r)) {
+        return "<tr>" + dateCell +
+          '<td class="type-cell"><span class="badge qing">' + leaveLabel(r.period) + "</span></td>" +
+          "<td>" + fmtDays(leaveDaysX2(r.period)) + "天</td>" +
+          "<td>—</td>" +
+          '<td class="money-cell">—</td>' + act;
+      }
+      return "<tr>" + dateCell +
         '<td class="type-cell"><span class="badge ' + TYPE_CLASS[r.type] + '">' + r.type + "</span></td>" +
         "<td>" + fmtHours(r.hoursX100) + "时</td>" +
         "<td>¥" + RATES[r.type] + "</td>" +
-        '<td class="money-cell">¥' + fmtMoney(moneyCents(r)) + "</td>" +
-        '<td class="act-cell">' +
-          '<button type="button" class="act-btn" data-edit="' + esc(r.id) + '">改</button>' +
-          '<button type="button" class="act-btn del" data-del="' + esc(r.id) + '">删</button>' +
-        "</td></tr>";
+        '<td class="money-cell">¥' + fmtMoney(moneyCents(r)) + "</td>" + act;
     }).join("");
     tableBox.innerHTML =
       "<table><thead><tr><th>日期</th><th style=\"text-align:center\">类型</th><th>时长</th>" +
@@ -556,8 +647,9 @@
   function resetForm(){
     editingId = null;
     dateInput.value = todayStr();
-    setDefaultInputs();
-    formTitle.innerHTML = '记加班<span class="hint">已预填加班1·夜班1·超额4，不记的清空</span>';
+    clearInputs();
+    setLeave(null);
+    formTitle.innerHTML = '记加班<span class="hint">点框下 +1/+4 快速填，也可手动输入</span>';
     saveBtn.textContent = "保存";
     cancelEditBtn.style.display = "none";
     showError("");
@@ -570,26 +662,46 @@
     editingId = id;
     dateInput.value = r.date;
     clearInputs();
-    hoursInputs[r.type].value = fmtHours(r.hoursX100);
-    formTitle.innerHTML = '修改这一笔<span class="hint">只改这一条，其他两类留空</span>';
+    if (isLeave(r)) {
+      setLeave(r.period || "全天");
+      formTitle.innerHTML = '修改这一笔<span class="hint">改请假时段或日期；改成加班就填时长并再点一次请假取消</span>';
+    } else {
+      setLeave(null);
+      hoursInputs[r.type].value = fmtHours(r.hoursX100);
+      formTitle.innerHTML = '修改这一笔<span class="hint">只改这一条，其他两类留空；改成请假就清空时长选请假</span>';
+    }
     saveBtn.textContent = "保存修改";
     cancelEditBtn.style.display = "block";
     showError("");
     updatePreview();
     document.querySelector(".entry-card").scrollIntoView({ behavior:"smooth", block:"start" });
   }
+  function findLeaveOn(date, exceptId){
+    var found = null;
+    records.forEach(function(r){
+      if (isLeave(r) && r.date === date && r.id !== exceptId) found = r;
+    });
+    return found;
+  }
   function onSave(){
     var date = dateInput.value;
     if (!date) { showError("先选日期。"); return; }
     var entries = collectEntries();
-    if (!entries.length) { showError("至少填一类时长（大于 0 小时）。"); return; }
+    if (!entries.length && !selectedLeave) {
+      showError("先填时长，或选请假（上午/下午/全天）。");
+      return;
+    }
     for (var i = 0; i < entries.length; i++) {
       if (entries[i].x > 2400) {
         showError(entries[i].type + "一笔时长不能超过 24 小时。");
         return;
       }
     }
-    if (editingId && entries.length !== 1) {
+    if (editingId && entries.length && selectedLeave) {
+      showError("修改一笔时，加班时长和请假只能选一种：填时长就再点一次请假按钮取消请假。");
+      return;
+    }
+    if (editingId && entries.length > 1) {
       showError("修改时只保留一类时长，其他两类清空。");
       return;
     }
@@ -597,12 +709,32 @@
     var totalCents = 0;
     entries.forEach(function(e){ totalCents += e.cents; });
     if (editingId) {
-      var e0 = entries[0];
-      records.forEach(function(r){
-        if (r.id === editingId) { r.date = date; r.type = e0.type; r.hoursX100 = e0.x; }
-      });
+      var label;
+      if (selectedLeave) {
+        /* 同一天只保留一条请假：目标日期已有另一条请假时合并过去 */
+        var other = findLeaveOn(date, editingId);
+        if (other) {
+          other.period = selectedLeave;
+          records = records.filter(function(r){ return r.id !== editingId; });
+        } else {
+          records.forEach(function(r){
+            if (r.id === editingId) {
+              r.date = date; r.type = "请假"; r.period = selectedLeave; r.hoursX100 = 0;
+            }
+          });
+        }
+        label = leaveLabel(selectedLeave);
+      } else {
+        var e0 = entries[0];
+        records.forEach(function(r){
+          if (r.id === editingId) {
+            r.date = date; r.type = e0.type; r.hoursX100 = e0.x; delete r.period;
+          }
+        });
+        label = entryLabel(e0);
+      }
       save(); render(); resetForm();
-      showToast("已修改：" + dateLabel(date) + " " + entryLabel(e0) +
+      showToast("已修改：" + dateLabel(date) + " " + label +
         "，累计 ¥" + $("totalMoney").textContent);
     } else {
       var seq = nextSeq();
@@ -612,14 +744,31 @@
           date: date, type: e.type, hoursX100: e.x, seq: seq + idx
         });
       });
+      var leaveNote = "";
+      if (selectedLeave) {
+        var exist = findLeaveOn(date, null);
+        if (exist) {
+          exist.period = selectedLeave;
+          leaveNote = leaveLabel(selectedLeave) + "（当天请假已更新）";
+        } else {
+          records.push({
+            id: "r" + Date.now() + "-leave-" + Math.floor(Math.random() * 100000),
+            date: date, type: "请假", period: selectedLeave, hoursX100: 0,
+            seq: seq + entries.length
+          });
+          leaveNote = leaveLabel(selectedLeave);
+        }
+      }
       save(); render();
-      showToast("已保存 " + entries.length + " 笔：" + dateLabel(date) + " " +
-        entries.map(entryLabel).join(" · ") +
+      var parts = entries.map(entryLabel);
+      if (leaveNote) parts.push(leaveNote);
+      showToast("已保存：" + dateLabel(date) + " " + parts.join(" · ") +
         "，本次 ¥" + fmtMoney(totalCents) +
         "，累计 ¥" + $("totalMoney").textContent);
-      /* 保存后恢复默认值 1/1/4，日期回到今天 */
+      /* 保存后三框清空、请假取消选择，日期回到今天，不恢复预填 */
       dateInput.value = todayStr();
-      setDefaultInputs();
+      clearInputs();
+      setLeave(null);
       updatePreview();
     }
   }
@@ -639,6 +788,26 @@
       updatePreview();
     });
   }
+  var quickBtns = document.querySelectorAll(".quick-btn");
+  for (var q = 0; q < quickBtns.length; q++) {
+    quickBtns[q].addEventListener("click", function(){
+      var t = this.getAttribute("data-quick-type");
+      var add = parseInt(this.getAttribute("data-quick-x"), 10) || 0;
+      var x = Math.min(2400, inputX100(t) + add);
+      hoursInputs[t].value = fmtHours(x);
+      showError("");
+      updatePreview();
+    });
+  }
+  var leaveBtns = document.querySelectorAll(".leave-btn");
+  for (var l = 0; l < leaveBtns.length; l++) {
+    leaveBtns[l].addEventListener("click", function(){
+      var p = this.getAttribute("data-leave");
+      setLeave(selectedLeave === p ? null : p);
+      showError("");
+      updatePreview();
+    });
+  }
   dateInput.addEventListener("change", updatePreview);
   saveBtn.addEventListener("click", onSave);
   cancelEditBtn.addEventListener("click", resetForm);
@@ -653,8 +822,11 @@
       records.forEach(function(x){ if (x.id === delId) r = x; });
       if (!r) return;
       pendingDeleteId = delId;
-      $("modalText").textContent = dateLabel(r.date) + " " + r.type + " " +
-        fmtHours(r.hoursX100) + " 小时，¥" + fmtMoney(moneyCents(r)) + "。删掉后累计会重新算。";
+      $("modalText").textContent = isLeave(r)
+        ? dateLabel(r.date) + " " + leaveLabel(r.period) + "（" +
+          fmtDays(leaveDaysX2(r.period)) + "天）。删掉后请假汇总会重新算。"
+        : dateLabel(r.date) + " " + r.type + " " +
+          fmtHours(r.hoursX100) + " 小时，¥" + fmtMoney(moneyCents(r)) + "。删掉后累计会重新算。";
       $("modalBack").classList.add("open");
     }
   });
@@ -682,12 +854,19 @@
       return a.seq - b.seq;
     });
     var lines = ["日期,类型,时长(小时),单价(元/小时),金额(元)"];
-    var totalH = 0, totalC = 0;
+    var totalH = 0, totalC = 0, totalLeaveX2 = 0;
     sorted.forEach(function(r){
+      if (isLeave(r)) {
+        lines.push([r.date, leaveLabel(r.period),
+          fmtDays(leaveDaysX2(r.period)) + "天", "", "0"].join(","));
+        totalLeaveX2 += leaveDaysX2(r.period);
+        return;
+      }
       lines.push([r.date, r.type, fmtHours(r.hoursX100), RATES[r.type], fmtMoney(moneyCents(r))].join(","));
       totalH += r.hoursX100; totalC += moneyCents(r);
     });
     lines.push(["合计", "", fmtHours(totalH), "", fmtMoney(totalC)].join(","));
+    lines.push(["请假合计", "", fmtDays(totalLeaveX2) + "天", "", ""].join(","));
     var blob = new Blob(["\ufeff" + lines.join("\r\n")], { type:"text/csv;charset=utf-8" });
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -701,7 +880,8 @@
   /* ---------- 启动 ---------- */
   load();
   dateInput.value = todayStr();
-  setDefaultInputs();
+  clearInputs();
+  setLeave(null);
   render();
   updatePreview();
 })();
